@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+  <title>New Version</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{background:#0a0a0a;font-family:'Courier New',monospace;}
+    input::placeholder{color:#444;}
+    input:focus{border-color:#cc2222!important;outline:none;}
+    textarea:focus{border-color:#cc2222!important;outline:none;}
+    textarea::placeholder{color:#444;}
+    select{cursor:pointer;}
+    ::-webkit-scrollbar{width:4px;}
+    ::-webkit-scrollbar-track{background:#0a0a0a;}
+    ::-webkit-scrollbar-thumb{background:#cc2222;border-radius:4px;}
+    button:disabled{opacity:0.4;cursor:not-allowed;}
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+    @keyframes pulse{0%,100%{opacity:0.3}50%{opacity:0.8}}
+    @keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+    @keyframes glow{0%,100%{box-shadow:0 0 8px #ff222244}50%{box-shadow:0 0 22px #ff2222aa}}
+    @keyframes glowGreen{0%,100%{box-shadow:0 0 8px #00ff6644}50%{box-shadow:0 0 22px #00ff66aa}}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback } = React;
+
+const SESSIONS = [
+  { id:"u1",  name:"Toñi",    password:"Toñi"         },
+  { id:"u2",  name:"Ebra",    password:"Ebra"          },
+  { id:"u3",  name:"Alay",    password:"Alay"          },
+  { id:"u4",  name:"Nuria",   password:"Nuria"         },
+  { id:"u5",  name:"Edo",     password:"Edo"           },
+  { id:"u6",  name:"NWA",     password:"NWA",  isAdmin:true },
+  { id:"u7",  name:"Sergi",   password:"Sergi"         },
+  { id:"u8",  name:"Angie",   password:"Angie"         },
+  { id:"u9",  name:"Saibo",   password:"Saibo"         },
+  { id:"u10", name:"Teji",    password:"Teji"          },
+  { id:"u11", name:"Chris",   password:"Chris"         },
+  { id:"u12", name:"Kris",    password:"Kris"          },
+  { id:"u13", name:"Joel",    password:"Joel"          },
+  { id:"u14", name:"Guille",  password:"Guille"        },
+  { id:"u15", name:"Neris",   password:"Neris"         },
+  { id:"u16", name:"Paola",   password:"Paola"         },
+  { id:"u17", name:"Vivi",    password:"Vivi"          },
+  { id:"guest", name:"Invitado", password:"NewVersion2024", guest:true },
+];
+
+const RED="#e01020", RED2="#ff2233", DARK="#0a0a0a", CARD="#111111", BORDER="#2a0a0a";
+const MUSCLE_GROUPS = ["Piernas","Bíceps","Tríceps","Hombros","Espalda","Abdominales"];
+const MUSCLE_COLORS = {Piernas:"#ff2222",Bíceps:"#ff6600",Tríceps:"#ff9900",Hombros:"#ffcc00",Espalda:"#ff4488",Abdominales:"#ff0066"};
+
+function lsLoad(uid,key){try{const v=localStorage.getItem(`nv_${uid}_${key}`);return v?JSON.parse(v):null;}catch{return null;}}
+function lsSave(uid,key,val){try{localStorage.setItem(`nv_${uid}_${key}`,JSON.stringify(val));}catch{}}
+function sharedLoad(key){try{const v=localStorage.getItem(`nv_shared_${key}`);return v?JSON.parse(v):null;}catch{return null;}}
+function sharedSave(key,val){try{localStorage.setItem(`nv_shared_${key}`,JSON.stringify(val));}catch{}}
+
+const mkPortfolio = ()=>({crypto:[],bolsa:[]});
+const mkTrading   = ()=>({weeklyTrades:[],objectives:{analisisDiario:false,abrirTrade:false},lastReset:getCurrentMonday()});
+const mkGym       = ()=>({week:{},muscleHistory:{},allTimeSessions:[]});
+const mkBooks     = ()=>({currentBook:"",reading:[],finished:[]});
+
+function getCurrentMonday(){
+  const d=new Date(),day=d.getDay();
+  const mon=new Date(d);mon.setDate(d.getDate()-(day===0?6:day-1));
+  return mon.toISOString().split("T")[0];
+}
+
+// ─── LOGIN ────────────────────────────────────────────────────────
+function LoginScreen({onLogin}){
+  const [input,setInput]=useState("");
+  const [error,setError]=useState(false);
+  const [shake,setShake]=useState(false);
+  const attempt=(val)=>{
+    const v=val!==undefined?val:input;
+    const s=SESSIONS.find(s=>s.password===v.trim());
+    if(s){onLogin(s);}
+    else{setError(true);setShake(true);setTimeout(()=>setShake(false),500);setInput("");}
+  };
+  return(
+    <div style={{minHeight:"100vh",background:DARK,display:"flex",alignItems:"center",justifyContent:"center",padding:"20px"}}>
+      <div style={{width:"100%",maxWidth:"340px",background:CARD,border:`1px solid ${BORDER}`,borderRadius:"16px",padding:"36px 28px",display:"flex",flexDirection:"column",alignItems:"center",gap:"16px",boxShadow:"0 0 60px #ff000022",animation:shake?"shake 0.4s":"none"}}>
+        <div style={{display:"inline-flex",flexDirection:"column",alignItems:"center",border:`2px solid ${RED}`,borderRadius:"50%",width:"110px",height:"110px",justifyContent:"center",boxShadow:`0 0 30px ${RED}44`,background:"radial-gradient(circle,#1a0000,#000)"}}>
+          <span style={{fontSize:"28px",fontWeight:"900",color:"#fff",letterSpacing:"4px",lineHeight:1}}>NEW</span>
+          <span style={{fontSize:"11px",fontWeight:"700",color:RED,letterSpacing:"5px",marginTop:"2px"}}>VERSION</span>
+        </div>
+        <p style={{color:"#888",fontSize:"13px",letterSpacing:"1px"}}>CÓDIGO DE ACCESO</p>
+        <input type="password" placeholder="••••••" value={input}
+          onChange={e=>{setInput(e.target.value);setError(false);}}
+          onKeyDown={e=>e.key==="Enter"&&attempt()}
+          style={{background:"#1a0a0a",border:`1px solid ${error?RED:BORDER}`,borderRadius:"8px",padding:"12px",color:"#fff",fontSize:"20px",fontFamily:"'Courier New',monospace",width:"100%",textAlign:"center",letterSpacing:"8px"}}
+          autoFocus/>
+        {error&&<p style={{color:RED,fontSize:"12px"}}>❌ Código incorrecto</p>}
+        <button onClick={()=>attempt()} style={{width:"100%",padding:"12px",background:RED,border:"none",borderRadius:"8px",color:"#fff",fontWeight:"900",fontSize:"15px",cursor:"pointer",letterSpacing:"3px"}}>ENTRAR →</button>
+        <button onClick={()=>attempt("NewVersion2024")} style={{width:"100%",padding:"10px",background:"none",border:`1px solid #444`,borderRadius:"8px",color:"#666",fontWeight:"700",fontSize:"13px",cursor:"pointer"}}>Entrar como invitado</button>
+      </div>
+    </div>
+  );
+}
+
+// ─── ROOT ─────────────────────────────────────────────────────────
+function App(){
+  const [user,setUser]=useState(null);
+  if(!user)return<LoginScreen onLogin={setUser}/>;
+  return<AppContent user={user} onLogout={()=>setUser(null)}/>;
+}
+
+// ─── APP CONTENT ──────────────────────────────────────────────────
+function AppContent({user,onLogout}){
+  const uid=user.id, isGuest=!!user.guest, isAdmin=!!user.isAdmin;
+  const [tab,setTab]=useState("inversiones");
+  const [portfolio,setPortfolio]=useState(mkPortfolio);
+  const [trading,  setTrading]  =useState(mkTrading);
+  const [gym,      setGym]      =useState(mkGym);
+  const [books,    setBooks]    =useState(mkBooks);
+  const [loaded,   setLoaded]   =useState(false);
+  const [meetings, setMeetings] =useState([]);
+
+  useEffect(()=>{
+    setLoaded(false);
+    if(!isGuest){
+      setPortfolio(lsLoad(uid,"portfolio")||mkPortfolio());
+      // Auto-reset trading objectives on new week
+      let t=lsLoad(uid,"trading")||mkTrading();
+      const mon=getCurrentMonday();
+      if(t.lastReset!==mon){t={...t,objectives:{analisisDiario:false,abrirTrade:false},weeklyTrades:[],lastReset:mon};}
+      setTrading(t);
+      setGym(lsLoad(uid,"gym")||mkGym());
+      setBooks(lsLoad(uid,"books")||mkBooks());
+    } else {
+      setPortfolio(mkPortfolio());setTrading(mkTrading());setGym(mkGym());setBooks(mkBooks());
+    }
+    setMeetings(sharedLoad("meetings")||[]);
+    setLoaded(true);
+  },[uid]);
+
+  useEffect(()=>{if(loaded&&!isGuest)lsSave(uid,"portfolio",portfolio);},[portfolio,loaded]);
+  useEffect(()=>{if(loaded&&!isGuest)lsSave(uid,"trading",trading);},[trading,loaded]);
+  useEffect(()=>{if(loaded&&!isGuest)lsSave(uid,"gym",gym);},[gym,loaded]);
+  useEffect(()=>{if(loaded&&!isGuest)lsSave(uid,"books",books);},[books,loaded]);
+
+  const saveMeeting=(list)=>{sharedSave("meetings",list);setMeetings(list);};
+
+  if(!loaded)return(
+    <div style={{minHeight:"100vh",background:DARK,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:"20px"}}>
+      <span style={{fontSize:"28px",fontWeight:"900",color:"#fff",letterSpacing:"8px"}}>NEW VERSION</span>
+      <span style={{color:RED,fontSize:"22px",animation:"blink 1s infinite"}}>● ● ●</span>
+    </div>
+  );
+
+  const TABS=[
+    {id:"inversiones",label:"💹 Inversiones"},
+    {id:"trading",    label:"📈 Trading"},
+    {id:"gym",        label:"💪 Gym"},
+    {id:"lectura",    label:"📚 Lectura"},
+  ];
+
+  return(
+    <div style={{minHeight:"100vh",background:DARK,color:"#e0e0e0",paddingBottom:"40px"}}>
+      <header style={{background:"linear-gradient(180deg,#1a0000,#0a0000)",borderBottom:`1px solid ${BORDER}`,padding:"10px 14px"}}>
+        <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:"10px"}}>
+          <div style={{display:"inline-flex",flexDirection:"column",alignItems:"center",border:`2px solid ${RED}`,borderRadius:"50%",width:"60px",height:"60px",justifyContent:"center",boxShadow:`0 0 18px ${RED}44`,background:"radial-gradient(circle,#1a0000,#000)"}}>
+            <span style={{fontSize:"14px",fontWeight:"900",color:"#fff",letterSpacing:"1px",lineHeight:1}}>NEW</span>
+            <span style={{fontSize:"6px",fontWeight:"700",color:RED,letterSpacing:"2px"}}>VERSION</span>
+          </div>
+          <MeetingsBanner meetings={meetings} isAdmin={isAdmin} saveMeeting={saveMeeting}/>
+          <div style={{display:"flex",alignItems:"center",gap:"8px"}}>
+            {isGuest&&<span style={{color:"#ffaa00",fontSize:"10px",border:"1px solid #ffaa0044",padding:"3px 7px",borderRadius:"4px"}}>INVITADO</span>}
+            <span style={{color:"#aaa",fontSize:"12px"}}>👤 {user.name}</span>
+            <button onClick={onLogout} style={{background:"none",border:`1px solid ${BORDER}`,borderRadius:"6px",color:"#555",padding:"5px 9px",cursor:"pointer",fontSize:"10px"}}>Salir</button>
+          </div>
+        </div>
+      </header>
+      <nav style={{display:"flex",borderBottom:`1px solid ${BORDER}`,background:"#0d0000",overflowX:"auto"}}>
+        {TABS.map(t=>(
+          <button key={t.id} onClick={()=>setTab(t.id)}
+            style={{flex:1,padding:"12px 4px",background:tab===t.id?"#1a0000":"none",border:"none",color:tab===t.id?"#fff":"#888",cursor:"pointer",fontSize:"11px",fontFamily:"'Courier New',monospace",fontWeight:"700",borderBottom:tab===t.id?`2px solid ${RED}`:"2px solid transparent",whiteSpace:"nowrap",minWidth:"80px"}}>
+            {t.label}
+          </button>
+        ))}
+      </nav>
+      {isGuest&&<div style={{background:"#221a00",borderBottom:"1px solid #ffaa0033",padding:"7px 14px",textAlign:"center"}}><span style={{color:"#ffaa00",fontSize:"11px"}}>⚠️ Modo invitado — los datos no se guardan</span></div>}
+      <main style={{padding:"14px",maxWidth:"640px",margin:"0 auto"}}>
+        {tab==="inversiones"&&<InversionesTab portfolio={portfolio} setPortfolio={setPortfolio} user={user} isGuest={isGuest}/>}
+        {tab==="trading"    &&<TradingTab trading={trading} setTrading={setTrading} user={user}/>}
+        {tab==="gym"        &&<GymTab gym={gym} setGym={setGym} user={user} isGuest={isGuest}/>}
+        {tab==="lectura"    &&<LecturaTab books={books} setBooks={setBooks} user={user} isGuest={isGuest}/>}
+      </main>
+    </div>
+  );
+}
+
+// ─── MEETINGS BANNER ──────────────────────────────────────────────
+function MeetingsBanner({meetings,isAdmin,saveMeeting}){
+  const [editing,setEditing]=useState(false);
+  const [newDate,setNewDate]=useState("");
+  const [newNote,setNewNote]=useState("");
+  const upcoming=meetings.filter(m=>new Date(m.date+"T12:00:00")>=new Date()).sort((a,b)=>new Date(a.date)-new Date(b.date));
+  const next=upcoming[0];
+  const addMeeting=()=>{
+    if(!newDate)return;
+    const updated=[...meetings,{id:Date.now(),date:newDate,note:newNote}];
+    saveMeeting(updated);setNewDate("");setNewNote("");setEditing(false);
+  };
+  const remove=(id)=>saveMeeting(meetings.filter(m=>m.id!==id));
+  return(
+    <div style={{flex:1,margin:"0 12px",textAlign:"center"}}>
+      {next?(
+        <div style={{background:"#1a0000",border:`1px solid ${RED}44`,borderRadius:"8px",padding:"6px 12px",cursor:"pointer"}} onClick={()=>isAdmin&&setEditing(!editing)}>
+          <div style={{color:"#ff8888",fontSize:"10px",letterSpacing:"1px"}}>📅 PRÓXIMA REUNIÓN</div>
+          <div style={{color:"#fff",fontWeight:"700",fontSize:"12px"}}>{formatDate(next.date)}{next.note&&` — ${next.note}`}</div>
+        </div>
+      ):(
+        <div style={{color:"#333",fontSize:"11px"}}>
+          {isAdmin?<button onClick={()=>setEditing(!editing)} style={{background:"none",border:`1px solid ${BORDER}`,borderRadius:"6px",color:"#555",padding:"5px 10px",cursor:"pointer",fontSize:"11px"}}>+ Añadir reunión</button>:"Sin reuniones próximas"}
+        </div>
+      )}
+      {isAdmin&&editing&&(
+        <div style={{background:CARD,border:`1px solid ${BORDER}`,borderRadius:"8px",padding:"12px",marginTop:"8px",textAlign:"left",animation:"fadeIn 0.2s"}}>
+          <p style={{color:RED,fontSize:"11px",fontWeight:"700",marginBottom:"8px"}}>GESTIONAR REUNIONES (Admin)</p>
+          <div style={{display:"flex",gap:"6px",marginBottom:"8px",flexWrap:"wrap"}}>
+            <input type="date" value={newDate} onChange={e=>setNewDate(e.target.value)} style={{...S.input,flex:"0 0 130px"}}/>
+            <input placeholder="Nota (opcional)" value={newNote} onChange={e=>setNewNote(e.target.value)} style={S.input}/>
+            <button onClick={addMeeting} style={S.addBtn}>+</button>
+          </div>
+          {meetings.sort((a,b)=>new Date(b.date)-new Date(a.date)).map(m=>(
+            <div key={m.id} style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"5px 8px",background:"#1a0a0a",borderRadius:"4px",marginBottom:"4px",fontSize:"12px"}}>
+              <span style={{color:"#aaa"}}>{formatDate(m.date)}{m.note&&` — ${m.note}`}</span>
+              <button onClick={()=>remove(m.id)} style={S.xBtn}>✕</button>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function formatDate(s){
+  const d=new Date(s+"T12:00:00");
+  const months=["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
+  return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+// ─── INVERSIONES ──────────────────────────────────────────────────
+const CRYPTO_SUGGESTIONS=[
+  {ticker:"BTC",name:"Bitcoin",desc:"La cripto más grande del mundo. Reserva de valor digital, oro 2.0. El activo base de todo portfolio crypto serio."},
+  {ticker:"ETH",name:"Ethereum",desc:"La plataforma de contratos inteligentes #1. Motor del ecosistema DeFi y NFTs. Segunda mayor capitalización del mercado."},
+  {ticker:"SOL",name:"Solana",desc:"Blockchain ultrarrápida y barata. Rival directa de Ethereum. Fuerte ecosistema de DeFi y memecoins. Alta volatilidad."},
+  {ticker:"HYPE",name:"Hyperliquid",desc:"Exchange descentralizado de derivados on-chain. Token nativo con utilidad real. Uno de los proyectos más sólidos de 2024-2025."},
+  {ticker:"TAO",name:"Bittensor",desc:"El Bitcoin de la IA. Marketplace descentralizado donde modelos de IA compiten y se recompensan. Supply de 21M como BTC."},
+  {ticker:"DOGE",name:"Dogecoin",desc:"El meme que se convirtió en top 10. Sin utilidad técnica diferencial, su fuerza es la comunidad y el respaldo de Elon Musk."},
+];
+const BOLSA_SUGGESTIONS=[
+  {ticker:"IWDA",name:"MSCI World",desc:"ETF que replica el índice de las ~1.500 mayores empresas del mundo desarrollado. El activo de largo plazo más diversificado que existe."},
+  {ticker:"SPY",name:"S&P 500",desc:"Las 500 empresas más grandes de EEUU. El índice de referencia mundial. Históricamente +10% anual. Ideal para DCA."},
+  {ticker:"QQQ",name:"Nasdaq 100",desc:"Las 100 mayores empresas tecnológicas de EEUU. Más volátil que el S&P500 pero mayor crecimiento a largo plazo."},
+  {ticker:"MSTR",name:"Strategy Inc.",desc:"Empresa que acumula BTC como reserva principal. Proxy de Bitcoin en bolsa tradicional. Alta correlación con el precio de BTC."},
+];
+
+function InversionesTab({portfolio,setPortfolio,user,isGuest}){
+  const [subTab,setSubTab]=useState("crypto");
+  const [newItem,setNewItem]=useState({name:"",amount:"",price:""});
+  const [marketData,setMarketData]=useState(null);
+  const [marketLoading,setMarketLoading]=useState(false);
+  const [expandedSugg,setExpandedSugg]=useState(null);
+  const [communityInv,setCommunityInv]=useState([]);
+  const items=portfolio[subTab]||[];
+  const total=items.reduce((a,i)=>a+(parseFloat(i.amount)*parseFloat(i.price)||0),0);
+  const suggestions=subTab==="crypto"?CRYPTO_SUGGESTIONS:BOLSA_SUGGESTIONS;
+
+  const now=new Date();
+  const monthNames=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+  const lastMonthName=monthNames[new Date(now.getFullYear(),now.getMonth()-1,1).getMonth()];
+
+  useEffect(()=>{
+    setCommunityInv(sharedLoad("communityInv")||[]);
+    setMarketLoading(true);
+    // BTC monthly
+    fetch("https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=usd&days=60&interval=daily")
+      .then(r=>r.json()).then(data=>{
+        if(!data.prices)return;
+        const prices=data.prices;
+        const firstOfLast=new Date(now.getFullYear(),now.getMonth()-1,1).getTime();
+        const firstOfThis=new Date(now.getFullYear(),now.getMonth(),1).getTime();
+        const lm=prices.filter(([t])=>t>=firstOfLast&&t<firstOfThis);
+        if(lm.length>=2){
+          const open=lm[0][1],close=lm[lm.length-1][1];
+          const pct=((close-open)/open*100).toFixed(2);
+          setMarketData(prev=>({...prev,btc:{open:open.toFixed(0),close:close.toFixed(0),pct}}));
+        }
+        setMarketLoading(false);
+      }).catch(()=>setMarketLoading(false));
+    // MSCI World via stooq IWDA.UK
+    fetch("https://stooq.com/q/d/l/?s=iwda.uk&i=d").then(r=>r.text()).then(text=>{
+      const rows=text.trim().split("\n").slice(1).map(r=>r.split(","));
+      const firstOfLast=new Date(now.getFullYear(),now.getMonth()-1,1);
+      const firstOfThis=new Date(now.getFullYear(),now.getMonth(),1);
+      const lm=rows.filter(r=>{const d=new Date(r[0]);return d>=firstOfLast&&d<firstOfThis;});
+      if(lm.length>=2){
+        const open=parseFloat(lm[0][1]),close=parseFloat(lm[lm.length-1][4]);
+        const pct=((close-open)/open*100).toFixed(2);
+        setMarketData(prev=>({...prev,msci:{open:open.toFixed(2),close:close.toFixed(2),pct}}));
+      }
+    }).catch(()=>{});
+  },[]);
+
+  const add=()=>{
+    if(!newItem.name||items.length>=10)return;
+    const item={...newItem,id:Date.now()};
+    setPortfolio({...portfolio,[subTab]:[...items,item]});
+    if(!isGuest){
+      const all=sharedLoad("communityInv")||[];
+      const updated=[...all,{userId:user.id,userName:user.name,type:subTab,asset:newItem.name,ts:Date.now()}].slice(-30);
+      sharedSave("communityInv",updated);setCommunityInv(updated);
+    }
+    setNewItem({name:"",amount:"",price:""});
+  };
+  const remove=id=>setPortfolio({...portfolio,[subTab]:items.filter(i=>i.id!==id)});
+
+  return(
+    <div style={S.col}>
+      {/* Community investments */}
+      {communityInv.filter(r=>r.userId!==user.id).length>0&&(
+        <div style={{...S.card,border:"1px solid #1a1a3a"}}>
+          <div style={S.cardHead}><span style={S.cardTitle}>👥 Últimas inversiones del grupo</span></div>
+          <div style={{display:"flex",flexDirection:"column",gap:"5px"}}>
+            {communityInv.filter(r=>r.userId!==user.id).slice().reverse().slice(0,5).map((r,i)=>(
+              <div key={i} style={{display:"flex",justifyContent:"space-between",background:"#0d0d1a",borderRadius:"6px",padding:"7px 10px",border:"1px solid #1a1a2a"}}>
+                <span style={{color:"#aaa",fontSize:"12px"}}>👤 {r.userName}</span>
+                <span style={{color:"#8888ff",fontSize:"12px",fontWeight:"700"}}>{r.type==="crypto"?"₿":"📊"} {r.asset}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Market context */}
+      <div style={{...S.card,border:"1px solid #1a3a1a"}}>
+        <div style={S.cardHead}>
+          <span style={S.cardTitle}>📊 Contexto de Mercado — {lastMonthName}</span>
+          {marketLoading&&<span style={{color:"#555",fontSize:"11px",animation:"blink 1s infinite"}}>cargando...</span>}
+        </div>
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"10px"}}>
+          <MarketCard label="Bitcoin" data={marketData?.btc} icon="₿" color="#f7931a"/>
+          <MarketCard label="MSCI World" data={marketData?.msci} icon="🌍" color="#4488ff"/>
+        </div>
+        <p style={{color:"#333",fontSize:"10px",marginTop:"8px",textAlign:"center"}}>Rendimiento de {lastMonthName} · cierre mensual</p>
+      </div>
+
+      {/* Sub tabs */}
+      <div style={S.row}>
+        {["crypto","bolsa"].map(s=>(
+          <button key={s} onClick={()=>setSubTab(s)} style={{...S.subBtn,...(subTab===s?S.subBtnOn:{})}}>
+            {s==="crypto"?"₿ Crypto":"📊 Bolsa"}
+          </button>
+        ))}
+      </div>
+
+      {/* Suggestions + Portfolio side by side on wide, stacked on mobile */}
+      <div style={{display:"flex",gap:"12px",flexWrap:"wrap"}}>
+        {/* Suggestions */}
+        <div style={{...S.card,flex:"0 0 150px",minWidth:"140px",padding:"12px"}}>
+          <p style={{color:RED,fontSize:"11px",fontWeight:"700",letterSpacing:"1px",marginBottom:"10px"}}>💡 SUGERENCIAS</p>
+          <div style={{display:"flex",flexDirection:"column",gap:"6px"}}>
+            {suggestions.map(s=>(
+              <div key={s.ticker}>
+                <button onClick={()=>setExpandedSugg(expandedSugg===s.ticker?null:s.ticker)}
+                  style={{width:"100%",background:expandedSugg===s.ticker?RED+"22":"#1a0a0a",border:`1px solid ${expandedSugg===s.ticker?RED:BORDER}`,borderRadius:"6px",padding:"6px 8px",color:expandedSugg===s.ticker?"#fff":"#aaa",cursor:"pointer",fontSize:"12px",fontWeight:"700",textAlign:"left"}}>
+                  {s.ticker} <span style={{color:"#555",fontSize:"10px"}}>▾</span>
+                </button>
+                {expandedSugg===s.ticker&&(
+                  <div style={{background:"#0d0d0d",border:`1px solid ${RED}33`,borderRadius:"6px",padding:"8px",marginTop:"4px",animation:"fadeIn 0.2s"}}>
+                    <p style={{color:"#ff8888",fontSize:"11px",fontWeight:"700",marginBottom:"4px"}}>{s.name}</p>
+                    <p style={{color:"#888",fontSize:"11px",lineHeight:"1.4"}}>{s.desc}</p>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Portfolio */}
+        <div style={{...S.card,flex:1,minWidth:"200px"}}>
+          <div style={S.cardHead}>
+            <span style={S.cardTitle}>{subTab==="crypto"?"🪙 Crypto":"📈 Bolsa"}</span>
+            <span style={S.badge}>{items.length}/10</span>
+          </div>
+          {items.length===0&&<p style={S.empty}>Sin activos.</p>}
+          {items.map(item=>(
+            <div key={item.id} style={{...S.row2,background:"#1a0a0a",borderRadius:"6px",padding:"9px 11px",marginBottom:"7px",border:`1px solid ${BORDER}`}}>
+              <div style={S.col2}>
+                <span style={S.bold}>{item.name}</span>
+                <span style={S.sub}>{item.amount} · ${parseFloat(item.price).toLocaleString()}</span>
+              </div>
+              <div style={{display:"flex",gap:"8px",alignItems:"center"}}>
+                <span style={{color:RED2,fontWeight:"700",fontSize:"13px"}}>${(parseFloat(item.amount)*parseFloat(item.price)).toLocaleString(undefined,{maximumFractionDigits:2})}</span>
+                <button onClick={()=>remove(item.id)} style={S.xBtn}>✕</button>
+              </div>
+            </div>
+          ))}
+          {items.length<10&&(
+            <div style={{display:"flex",gap:"6px",marginTop:"10px",flexWrap:"wrap"}}>
+              <input placeholder="Nombre" value={newItem.name} onChange={e=>setNewItem({...newItem,name:e.target.value})} onKeyDown={e=>e.key==="Enter"&&add()} style={S.input}/>
+              <input placeholder="Cantidad" type="number" value={newItem.amount} onChange={e=>setNewItem({...newItem,amount:e.target.value})} style={{...S.input,flex:"0 0 75px"}}/>
+              <input placeholder="$ Precio" type="number" value={newItem.price} onChange={e=>setNewItem({...newItem,price:e.target.value})} style={{...S.input,flex:"0 0 75px"}}/>
+              <button onClick={add} style={S.addBtn}>+</button>
+            </div>
+          )}
+          <div style={{display:"flex",justifyContent:"space-between",marginTop:"12px",paddingTop:"10px",borderTop:`1px solid ${BORDER}`}}>
+            <span style={{color:"#888",fontWeight:"700",letterSpacing:"2px",fontSize:"11px"}}>TOTAL</span>
+            <span style={{color:"#fff",fontWeight:"900",fontSize:"17px"}}>${total.toLocaleString(undefined,{maximumFractionDigits:2})}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function MarketCard({label,data,icon}){
+  if(!data)return(
+    <div style={{background:"#0d0d0d",borderRadius:"8px",padding:"12px",border:"1px solid #1a1a1a",textAlign:"center"}}>
+      <span style={{color:"#333",fontSize:"12px"}}>{icon} {label}</span>
+      <div style={{color:"#333",fontSize:"11px",marginTop:"6px"}}>— cargando —</div>
+    </div>
+  );
+  const up=parseFloat(data.pct)>=0;
+  return(
+    <div style={{background:"#0d0d0d",borderRadius:"8px",padding:"12px",border:`1px solid ${up?"#004422":"#2a0000"}`}}>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"5px"}}>
+        <span style={{color:"#888",fontSize:"11px"}}>{icon} {label}</span>
+        <span style={{color:up?"#00ff66":RED,fontWeight:"900",fontSize:"17px"}}>{up?"+":""}{data.pct}%</span>
+      </div>
+      <div style={{color:"#555",fontSize:"10px"}}>
+        Apertura: {data.open}<br/>Cierre: {data.close}
+      </div>
+    </div>
+  );
+}
+
+// ─── TRADING ──────────────────────────────────────────────────────
+function TradingTab({trading,setTrading,user}){
+  const [newTrade,setNewTrade]=useState({date:"",pair:"BTC/USDT",direction:"long",result:"pending"});
+  const [btcData,setBtcData]=useState(null);
+  const [communityTrades,setCommunityTrades]=useState([]);
+  const trades=trading.weeklyTrades||[];
+  const allTime=trading.allTimeTrades||[];
+  const minOk=trades.length>=2;
+  const [showHistory,setShowHistory]=useState(false);
+
+  useEffect(()=>{
+    setCommunityTrades(sharedLoad("communityTrades")||[]);
+    const fetchBTC=()=>{
+      // Get current price + 24h data to determine trend
+      fetch("https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=usd&days=7&interval=daily")
+        .then(r=>r.json()).then(data=>{
+          if(!data.prices||data.prices.length<3)return;
+          const prices=data.prices;
+          const current=prices[prices.length-1][1];
+          const prev1d=prices[prices.length-2][1];
+          const prev2d=prices[prices.length-3]?.[1];
+          // Key levels
+          const supports   =[74000,80000,88000,93000,98000];
+          const resistances=[100000,108000,115000,120000,135000];
+          const nearS=supports.find(s=>Math.abs(current-s)/current<0.025);
+          const nearR=resistances.find(r=>Math.abs(current-r)/current<0.025);
+          let level="neutral", levelVal=null, levelColor="#ffaa00";
+          if(nearS){level="soporte";levelVal=nearS;levelColor="#00ff66";}
+          else if(nearR){level="resistencia";levelVal=nearR;levelColor=RED;}
+          // Trend: coming from or breaking
+          const trend=current>prev1d?"subiendo":"bajando";
+          const broke=levelVal?Math.abs(current-levelVal)/levelVal<0.01:false;
+          let action="";
+          if(levelVal){
+            if(level==="soporte"){
+              action=trend==="subiendo"?"↗ Viene de rebotar en soporte":"↘ Testando soporte (posible ruptura)";
+            } else {
+              action=trend==="subiendo"?"↗ Atacando resistencia (posible ruptura)":"↘ Viene de rechazar resistencia";
+            }
+          } else {
+            action=trend==="subiendo"?"↗ En rango, tendencia alcista a corto":"↘ En rango, tendencia bajista a corto";
+          }
+          setBtcData({price:current,level,levelVal,levelColor,action,trend});
+        }).catch(()=>{});
+    };
+    fetchBTC();
+    const iv=setInterval(fetchBTC,90000);
+    return()=>clearInterval(iv);
+  },[]);
+
+  const toggle=key=>setTrading({...trading,objectives:{...trading.objectives,[key]:!trading.objectives[key]}});
+
+  const addTrade=()=>{
+    if(!newTrade.pair)return;
+    const trade={...newTrade,id:Date.now(),userId:user.id,userName:user.name};
+    const newAllTime=[...allTime,trade];
+    setTrading({...trading,weeklyTrades:[...trades,trade],allTimeTrades:newAllTime});
+    if(!user.guest){
+      const all=sharedLoad("communityTrades")||[];
+      const updated=[...all,{id:trade.id,userName:user.name,pair:trade.pair,direction:trade.direction,date:trade.date,ts:Date.now()}].slice(-40);
+      sharedSave("communityTrades",updated);setCommunityTrades(updated);
+    }
+    setNewTrade({date:"",pair:"BTC/USDT",direction:"long",result:"pending"});
+  };
+
+  const removeTrade=id=>setTrading({...trading,weeklyTrades:trades.filter(t=>t.id!==id)});
+  const setResult=(id,res)=>setTrading({...trading,weeklyTrades:trades.map(t=>t.id===id?{...t,result:res}:t)});
+  const resetWeek=()=>setTrading({...trading,weeklyTrades:[],objectives:{analisisDiario:false,abrirTrade:false},lastReset:getCurrentMonday()});
+
+  const objectives=[
+    {key:"analisisDiario",label:"📊 Análisis técnico diario",done:trading.objectives?.analisisDiario,locked:false},
+    {key:"abrirTrade",    label:"🎯 Abrir trade",           done:trading.objectives?.abrirTrade,    locked:false},
+    {key:"minimoTrades",  label:`📈 Mínimo 2 trades/semana ${minOk?"✅":`(${trades.length}/2)`}`,done:minOk,locked:true},
+  ];
+
+  const tpCount=allTime.filter(t=>t.result==="tp").length;
+  const slCount=allTime.filter(t=>t.result==="sl").length;
+  const winRate=allTime.length>0?Math.round(tpCount/(tpCount+slCount||1)*100):0;
+
+  return(
+    <div style={S.col}>
+      {/* BTC Live */}
+      <div style={{...S.card,border:`1px solid ${btcData?.levelColor||BORDER}44`,animation:btcData&&btcData.level!=="neutral"?"glow 2s infinite":"none"}}>
+        <div style={S.cardHead}><span style={S.cardTitle}>⚡ BTC en tiempo real</span>
+          <span style={{color:"#333",fontSize:"10px",animation:"blink 2s infinite"}}>● live</span>
+        </div>
+        {!btcData?(
+          <p style={{color:"#555",fontSize:"13px",animation:"blink 1s infinite"}}>Cargando precio...</p>
+        ):(
+          <div style={{display:"flex",flexDirection:"column",gap:"8px"}}>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+              <span style={{fontSize:"22px",fontWeight:"900",color:"#fff"}}>${btcData.price.toLocaleString(undefined,{maximumFractionDigits:0})}</span>
+              <div style={{textAlign:"right"}}>
+                {btcData.level==="soporte"&&<div style={{color:"#00ff66",fontWeight:"700",fontSize:"13px"}}>🟢 ZONA DE SOPORTE<br/><span style={{fontSize:"11px",color:"#00ff6688"}}>${btcData.levelVal?.toLocaleString()}</span></div>}
+                {btcData.level==="resistencia"&&<div style={{color:RED,fontWeight:"700",fontSize:"13px"}}>🔴 ZONA DE RESISTENCIA<br/><span style={{fontSize:"11px",color:RED+"88"}}>${btcData.levelVal?.toLocaleString()}</span></div>}
+                {btcData.level==="neutral"&&<div style={{color:"#ffaa00",fontWeight:"700",fontSize:"12px"}}>🟡 En rango</div>}
+              </div>
+            </div>
+            <div style={{background:"#1a0a0a",borderRadius:"6px",padding:"8px 10px",border:`1px solid ${btcData.levelColor}33`}}>
+              <span style={{color:btcData.levelColor,fontSize:"12px",fontWeight:"700"}}>{btcData.action}</span>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Community trades */}
+      <div style={S.card}>
+        <div style={S.cardHead}><span style={S.cardTitle}>👥 Últimos trades del grupo</span></div>
+        {communityTrades.length===0?<p style={S.empty}>Nadie ha registrado trades aún.</p>:(
+          <div style={{display:"flex",flexDirection:"column",gap:"5px"}}>
+            {communityTrades.slice().reverse().slice(0,6).map((t,i)=>(
+              <div key={i} style={{display:"flex",justifyContent:"space-between",alignItems:"center",background:"#1a0a0a",borderRadius:"6px",padding:"7px 10px",border:`1px solid ${BORDER}`}}>
+                <span style={{color:"#aaa",fontSize:"12px"}}>👤 {t.userName}</span>
+                <span style={{color:"#888",fontSize:"11px"}}>{t.pair}</span>
+                <span style={{fontWeight:"700",fontSize:"12px",color:t.direction==="long"?"#00ff66":RED}}>{t.direction==="long"?"▲ LONG":"▼ SHORT"}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Objectives */}
+      <div style={S.card}>
+        <div style={S.cardHead}><span style={S.cardTitle}>🎯 Objetivos Semanales</span><span style={{color:"#333",fontSize:"10px"}}>se resetean cada lunes</span></div>
+        {objectives.map(o=>(
+          <div key={o.key} onClick={()=>!o.locked&&toggle(o.key)}
+            style={{display:"flex",alignItems:"center",gap:"12px",padding:"11px",background:"#1a0a0a",borderRadius:"6px",marginBottom:"7px",cursor:o.locked?"default":"pointer",border:`1px solid ${BORDER}`}}>
+            <div style={{width:"22px",height:"22px",border:`2px solid ${o.done?RED:BORDER}`,borderRadius:"4px",display:"flex",alignItems:"center",justifyContent:"center",background:o.done?RED:"none",color:"#fff",fontWeight:"900",fontSize:"14px",flexShrink:0}}>{o.done?"✓":""}</div>
+            <span style={{color:"#ccc",fontSize:"13px"}}>{o.label}</span>
+          </div>
+        ))}
+      </div>
+
+      {/* My trades this week */}
+      <div style={S.card}>
+        <div style={S.cardHead}>
+          <span style={S.cardTitle}>📋 Trades esta semana</span>
+          <span style={S.badge}>{trades.length}</span>
+        </div>
+        {trades.length===0&&<p style={S.empty}>Sin trades esta semana.</p>}
+        {trades.map(t=>(
+          <div key={t.id} style={{display:"flex",justifyContent:"space-between",alignItems:"center",background:"#1a0a0a",borderRadius:"6px",padding:"9px 11px",marginBottom:"7px",border:`1px solid ${BORDER}`,flexWrap:"wrap",gap:"7px"}}>
+            <div style={S.col2}>
+              <div style={{display:"flex",gap:"6px",alignItems:"center"}}>
+                <span style={S.bold}>{t.pair}</span>
+                <span style={{fontSize:"11px",fontWeight:"700",color:t.direction==="long"?"#00ff66":RED}}>{t.direction==="long"?"▲":"▼"} {t.direction?.toUpperCase()}</span>
+              </div>
+              <span style={S.sub}>{t.date}</span>
+            </div>
+            <div style={{display:"flex",gap:"4px",alignItems:"center"}}>
+              {[["tp","TP","#003322","#00ff66"],["sl","SL","#220000",RED],["pending","⏳","#221a00","#ffaa00"]].map(([val,label,bg,col])=>(
+                <button key={val} onClick={()=>setResult(t.id,val)}
+                  style={{background:t.result===val?bg:"#1a0a0a",border:`1px solid ${t.result===val?col:BORDER}`,borderRadius:"4px",color:t.result===val?col:"#666",padding:"4px 6px",cursor:"pointer",fontSize:"11px",fontWeight:"700"}}>{label}</button>
+              ))}
+              <button onClick={()=>removeTrade(t.id)} style={S.xBtn}>✕</button>
+            </div>
+          </div>
+        ))}
+        <div style={{display:"flex",gap:"7px",marginTop:"10px",flexWrap:"wrap"}}>
+          <input placeholder="Par" value={newTrade.pair} onChange={e=>setNewTrade({...newTrade,pair:e.target.value})} style={{...S.input,flex:"0 0 100px"}}/>
+          <select value={newTrade.direction} onChange={e=>setNewTrade({...newTrade,direction:e.target.value})}
+            style={{background:"#1a0a0a",border:`1px solid ${BORDER}`,borderRadius:"6px",padding:"8px",color:newTrade.direction==="long"?"#00ff66":RED,fontSize:"12px",fontFamily:"'Courier New',monospace",flex:"0 0 85px"}}>
+            <option value="long">▲ LONG</option>
+            <option value="short">▼ SHORT</option>
+          </select>
+          <input type="date" value={newTrade.date} onChange={e=>setNewTrade({...newTrade,date:e.target.value})} style={{...S.input,flex:"0 0 125px"}}/>
+          <button onClick={addTrade} style={S.addBtn}>+</button>
+        </div>
+        <button onClick={resetWeek} style={{marginTop:"10px",background:"none",border:`1px solid ${BORDER}`,borderRadius:"6px",color:"#555",padding:"8px",cursor:"pointer",fontSize:"12px",width:"100%"}}>🔄 Resetear semana</button>
+      </div>
+
+      {/* All-time history */}
+      <div style={S.card}>
+        <div style={{...S.cardHead,cursor:"pointer"}} onClick={()=>setShowHistory(!showHistory)}>
+          <span style={S.cardTitle}>📚 Historial completo de trades</span>
+          <div style={{display:"flex",gap:"8px",alignItems:"center"}}>
+            <span style={{color:"#00ff66",fontSize:"11px"}}>{tpCount}TP</span>
+            <span style={{color:RED,fontSize:"11px"}}>{slCount}SL</span>
+            <span style={{color:"#ffaa00",fontSize:"11px"}}>{winRate}% WR</span>
+            <span style={{color:"#555",fontSize:"12px"}}>{showHistory?"▲":"▼"}</span>
+          </div>
+        </div>
+        {showHistory&&(
+          allTime.length===0?<p style={S.empty}>Sin trades registrados aún.</p>:(
+            <div style={{maxHeight:"300px",overflowY:"auto"}}>
+              {allTime.slice().reverse().map((t,i)=>(
+                <div key={i} style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"7px 10px",background:"#0d0d0d",borderRadius:"5px",marginBottom:"5px",border:`1px solid ${BORDER}`,flexWrap:"wrap",gap:"5px"}}>
+                  <span style={{color:"#888",fontSize:"11px"}}>{t.date}</span>
+                  <span style={{color:"#fff",fontSize:"12px",fontWeight:"700"}}>{t.pair}</span>
+                  <span style={{color:t.direction==="long"?"#00ff66":RED,fontSize:"11px",fontWeight:"700"}}>{t.direction==="long"?"▲":"▼"}</span>
+                  <span style={{color:t.result==="tp"?"#00ff66":t.result==="sl"?RED:"#ffaa00",fontSize:"11px",fontWeight:"700"}}>{t.result==="tp"?"✓ TP":t.result==="sl"?"✗ SL":"⏳"}</span>
+                </div>
+              ))}
+            </div>
+          )
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ─── GYM ──────────────────────────────────────────────────────────
+const GYM_MOTIVATION_3=[
+  "Estás cada vez más cerca de ser quien quieres ser 💪",
+  "El esfuerzo de hoy es el cuerpo del mañana. Sigue.",
+  "Tres días. Tu yo del futuro te lo agradecerá.",
+  "Ya eres mejor que el que empezó. No pares.",
+];
+const GYM_MOTIVATION_5=[
+  "Estás consiguiendo la salud del futuro pero en el presente 🔥",
+  "5 días. Eso no es disciplina, eso es identidad.",
+  "Tu cuerpo está cambiando. Tu mente también.",
+  "La élite entrena así. Tú eres uno de ellos.",
+];
+
+function StickFigure({trained}){
+  const has=g=>trained.includes(g);
+  return(
+    <svg viewBox="0 0 120 230" width="100" height="200" style={{filter:trained.length>0?"drop-shadow(0 0 12px #ff2222)":"none",transition:"filter 0.5s"}}>
+      {/* Head */}
+      <circle cx="60" cy="22" r="16" fill="none" stroke={trained.length>2?"#ff2222":"#cc3333"} strokeWidth={trained.length>2?3:2}/>
+      <circle cx="54" cy="20" r="2.5" fill={trained.length>0?"#ff2222":"#883333"}/>
+      <circle cx="66" cy="20" r="2.5" fill={trained.length>0?"#ff2222":"#883333"}/>
+      {trained.length>0&&<path d="M53 28 Q60 34 67 28" fill="none" stroke="#ff2222" strokeWidth="2" strokeLinecap="round"/>}
+      {/* Neck */}
+      <line x1="60" y1="38" x2="60" y2="48" stroke="#cc3333" strokeWidth="2.5"/>
+      {/* Torso - lights up with Espalda or Abdominales */}
+      <line x1="60" y1="48" x2="60" y2="112"
+        stroke={has("Espalda")?"#ff4488":has("Abdominales")?"#ff0066":"#cc3333"}
+        strokeWidth={has("Espalda")||has("Abdominales")?6:3} strokeLinecap="round"/>
+      {has("Abdominales")&&[62,72,82,92,102].map(y=><line key={y} x1="53" y1={y} x2="67" y2={y} stroke="#ff006699" strokeWidth="2"/>)}
+      {/* Shoulders - lights up with Hombros */}
+      <line x1="60" y1="52" x2="26" y2="67" stroke={has("Hombros")?"#ffcc00":"#cc3333"} strokeWidth={has("Hombros")?7:2.5} strokeLinecap="round"/>
+      <line x1="60" y1="52" x2="94" y2="67" stroke={has("Hombros")?"#ffcc00":"#cc3333"} strokeWidth={has("Hombros")?7:2.5} strokeLinecap="round"/>
+      {/* Upper arms - Bíceps */}
+      <line x1="26" y1="67" x2="14" y2="94" stroke={has("Bíceps")?"#ff6600":"#cc3333"} strokeWidth={has("Bíceps")?7:2.5} strokeLinecap="round"/>
+      <line x1="94" y1="67" x2="106" y2="94" stroke={has("Bíceps")?"#ff6600":"#cc3333"} strokeWidth={has("Bíceps")?7:2.5} strokeLinecap="round"/>
+      {/* Forearms - Tríceps */}
+      <line x1="14" y1="94" x2="6" y2="118" stroke={has("Tríceps")?"#ff9900":"#cc3333"} strokeWidth={has("Tríceps")?6:2.5} strokeLinecap="round"/>
+      <line x1="106" y1="94" x2="114" y2="118" stroke={has("Tríceps")?"#ff9900":"#cc3333"} strokeWidth={has("Tríceps")?6:2.5} strokeLinecap="round"/>
+      {/* Hands */}
+      <circle cx="6" cy="121" r="4.5" fill={has("Bíceps")||has("Tríceps")?"#ff6600":"#883333"}/>
+      <circle cx="114" cy="121" r="4.5" fill={has("Bíceps")||has("Tríceps")?"#ff6600":"#883333"}/>
+      {/* Hips */}
+      <line x1="60" y1="112" x2="40" y2="128" stroke="#cc3333" strokeWidth="3.5" strokeLinecap="round"/>
+      <line x1="60" y1="112" x2="80" y2="128" stroke="#cc3333" strokeWidth="3.5" strokeLinecap="round"/>
+      {/* Thighs - Piernas */}
+      <line x1="40" y1="128" x2="32" y2="172" stroke={has("Piernas")?"#ff2222":"#cc3333"} strokeWidth={has("Piernas")?8:3.5} strokeLinecap="round"/>
+      <line x1="80" y1="128" x2="88" y2="172" stroke={has("Piernas")?"#ff2222":"#cc3333"} strokeWidth={has("Piernas")?8:3.5} strokeLinecap="round"/>
+      {/* Calves */}
+      <line x1="32" y1="172" x2="26" y2="206" stroke={has("Piernas")?"#ff2222":"#cc3333"} strokeWidth={has("Piernas")?6:2.5} strokeLinecap="round"/>
+      <line x1="88" y1="172" x2="94" y2="206" stroke={has("Piernas")?"#ff2222":"#cc3333"} strokeWidth={has("Piernas")?6:2.5} strokeLinecap="round"/>
+      {/* Feet */}
+      <ellipse cx="23" cy="209" rx="9" ry="4" fill={has("Piernas")?"#ff2222":"#883333"}/>
+      <ellipse cx="97" cy="209" rx="9" ry="4" fill={has("Piernas")?"#ff2222":"#883333"}/>
+      {/* Aura */}
+      {trained.length>=5&&<circle cx="60" cy="120" r="85" fill="none" stroke="#ff222222" strokeWidth="10" style={{animation:"pulse 1.5s infinite"}}/>}
+    </svg>
+  );
+}
+
+function GymTab({gym,setGym,user,isGuest}){
+  const today=new Date().toISOString().split("T")[0];
+  const weekDays=getWeekDays();
+  const [selDay,setSelDay]=useState(today);
+  const [selMuscles,setSelMuscles]=useState([]);
+  const [communityGym,setCommunityGym]=useState([]);
+
+  const gymDays=weekDays.filter(d=>(gym.week?.[d]||[]).length>0).length;
+  const trainedToday=gym.week?.[today]||[];
+  const muscleHistory=gym.muscleHistory||{};
+  const allTimeSessions=gym.allTimeSessions||[];
+
+  useEffect(()=>{setCommunityGym(sharedLoad("communityGym")||[]);},[]);
+
+  const toggleM=m=>setSelMuscles(p=>p.includes(m)?p.filter(x=>x!==m):[...p,m]);
+
+  const saveDay=()=>{
+    if(!selMuscles.length)return;
+    const newWeek={...(gym.week||{}),[selDay]:selMuscles};
+    const newHistory={...muscleHistory};
+    selMuscles.forEach(m=>{newHistory[m]=(newHistory[m]||0)+1;});
+    const newSession={date:selDay,muscles:selMuscles};
+    const newAllTime=[...allTimeSessions,newSession];
+    setGym({...gym,week:newWeek,muscleHistory:newHistory,allTimeSessions:newAllTime});
+    // Share to community
+    if(!isGuest){
+      const all=sharedLoad("communityGym")||[];
+      const updated=[...all,{userId:user.id,userName:user.name,muscles:selMuscles,date:selDay,ts:Date.now()}].slice(-40);
+      sharedSave("communityGym",updated);setCommunityGym(updated);
+    }
+    setSelMuscles([]);
+  };
+
+  const clearDay=day=>{
+    const muscles=gym.week?.[day]||[];
+    const newHistory={...muscleHistory};
+    muscles.forEach(m=>{if(newHistory[m])newHistory[m]=Math.max(0,newHistory[m]-1);});
+    const w={...gym.week};delete w[day];
+    setGym({...gym,week:w,muscleHistory:newHistory});
+  };
+
+  const motivation=gymDays>=5?GYM_MOTIVATION_5[Math.floor(Date.now()/86400000)%GYM_MOTIVATION_5.length]:gymDays>=3?GYM_MOTIVATION_3[Math.floor(Date.now()/86400000)%GYM_MOTIVATION_3.length]:null;
+
+  return(
+    <div style={S.col}>
+      {/* Community gym */}
+      {communityGym.filter(r=>r.userId!==user.id).length>0&&(
+        <div style={{...S.card,border:"1px solid #1a1a3a"}}>
+          <div style={S.cardHead}><span style={S.cardTitle}>👥 Últimos entrenamientos del grupo</span></div>
+          <div style={{display:"flex",flexDirection:"column",gap:"5px"}}>
+            {communityGym.filter(r=>r.userId!==user.id).slice().reverse().slice(0,5).map((r,i)=>(
+              <div key={i} style={{display:"flex",justifyContent:"space-between",alignItems:"center",background:"#0d0d1a",borderRadius:"6px",padding:"7px 10px",border:"1px solid #1a1a2a",flexWrap:"wrap",gap:"5px"}}>
+                <span style={{color:"#aaa",fontSize:"12px"}}>👤 {r.userName}</span>
+                <div style={{display:"flex",gap:"4px",flexWrap:"wrap"}}>
+                  {(r.muscles||[]).map(m=>(
+                    <span key={m} style={{background:MUSCLE_COLORS[m]+"33",color:MUSCLE_COLORS[m],border:`1px solid ${MUSCLE_COLORS[m]}55`,borderRadius:"3px",padding:"1px 6px",fontSize:"10px",fontWeight:"700"}}>{m}</span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Figure + stats */}
+      <div style={S.card}>
+        <div style={S.cardHead}><span style={S.cardTitle}>💪 Estado Físico Hoy</span></div>
+        <div style={{display:"flex",alignItems:"center",gap:"16px",justifyContent:"center",padding:"10px 0"}}>
+          <StickFigure trained={trainedToday}/>
+          <div style={S.col}>
+            <div style={{textAlign:"center",border:`1px solid ${BORDER}`,borderRadius:"8px",padding:"10px 14px"}}>
+              <span style={{display:"block",fontSize:"28px",fontWeight:"900",color:RED2}}>{gymDays}</span>
+              <span style={{fontSize:"10px",color:"#555",letterSpacing:"1px"}}>días esta semana</span>
+            </div>
+            <div style={{textAlign:"center",border:`1px solid ${gymDays>=3?"#004422":BORDER}`,borderRadius:"8px",padding:"10px 14px"}}>
+              <span style={{display:"block",fontSize:"14px",fontWeight:"900",color:gymDays>=3?"#00ff66":RED}}>
+                {gymDays>=3?"✓ Meta":`${3-gymDays} más`}
+              </span>
+              <span style={{fontSize:"10px",color:"#555",letterSpacing:"1px"}}>mín. 3 días</span>
+            </div>
+          </div>
+        </div>
+        {trainedToday.length>0&&(
+          <div style={{display:"flex",flexWrap:"wrap",gap:"6px",marginTop:"8px"}}>
+            {trainedToday.map(m=>(
+              <span key={m} style={{border:`1px solid ${MUSCLE_COLORS[m]}`,background:MUSCLE_COLORS[m]+"33",borderRadius:"4px",padding:"3px 10px",fontSize:"11px",fontWeight:"700",color:MUSCLE_COLORS[m]}}>{m}</span>
+            ))}
+          </div>
+        )}
+        {motivation&&(
+          <div style={{marginTop:"12px",background:gymDays>=5?"#003322":"#1a0000",border:`1px solid ${gymDays>=5?"#00ff66":RED}44`,borderRadius:"8px",padding:"10px 14px",textAlign:"center",animation:gymDays>=5?"glowGreen 2s infinite":"glow 2s infinite"}}>
+            <span style={{fontSize:"13px",color:gymDays>=5?"#00ff66":"#ff8888",fontWeight:"700",lineHeight:"1.4"}}>{motivation}</span>
+          </div>
+        )}
+      </div>
+
+      {/* Muscle history bars */}
+      <div style={S.card}>
+        <div style={S.cardHead}><span style={S.cardTitle}>📊 Historial por músculo (total)</span></div>
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"8px"}}>
+          {MUSCLE_GROUPS.map(m=>{
+            const count=muscleHistory[m]||0;
+            const max=Math.max(...MUSCLE_GROUPS.map(mg=>muscleHistory[mg]||0),1);
+            return(
+              <div key={m} style={{background:"#1a0a0a",borderRadius:"6px",padding:"8px 10px",border:`1px solid ${BORDER}`}}>
+                <div style={{display:"flex",justifyContent:"space-between",marginBottom:"5px"}}>
+                  <span style={{fontSize:"11px",color:MUSCLE_COLORS[m],fontWeight:"700"}}>{m}</span>
+                  <span style={{fontSize:"11px",color:"#555"}}>{count}x</span>
+                </div>
+                <div style={{background:"#0a0a0a",borderRadius:"3px",height:"5px",overflow:"hidden"}}>
+                  <div style={{background:MUSCLE_COLORS[m],height:"100%",width:`${Math.round(count/max*100)}%`,borderRadius:"3px",transition:"width 0.5s"}}/>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Week calendar */}
+      <div style={S.card}>
+        <div style={S.cardHead}><span style={S.cardTitle}>📅 Esta semana</span></div>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(7,1fr)",gap:"4px",marginBottom:"14px"}}>
+          {weekDays.map(day=>{
+            const muscles=gym.week?.[day]||[];
+            const isToday=day===today,isSel=day===selDay,hasMuscles=muscles.length>0;
+            return(
+              <div key={day} onClick={()=>setSelDay(day)}
+                style={{display:"flex",flexDirection:"column",alignItems:"center",padding:"5px 2px",background:hasMuscles?RED+"22":"#1a0a0a",borderRadius:"6px",cursor:"pointer",border:`1px solid ${isSel?RED:isToday?"#444":BORDER}`,position:"relative",minHeight:"52px",justifyContent:"center"}}>
+                <span style={{fontSize:"8px",color:"#888"}}>{getDayName(day)}</span>
+                <span style={{fontSize:"13px",fontWeight:"700",color:"#fff"}}>{day.slice(8)}</span>
+                {hasMuscles&&<span style={{fontSize:"7px",color:RED}}>●</span>}
+                {hasMuscles&&<button onClick={e=>{e.stopPropagation();clearDay(day);}} style={{position:"absolute",top:"1px",right:"2px",background:"none",border:"none",color:"#555",cursor:"pointer",fontSize:"8px",padding:0}}>✕</button>}
+              </div>
+            );
+          })}
+        </div>
+        <p style={{color:"#888",fontSize:"12px",marginBottom:"8px"}}>Registrar sesión — {getDayName(selDay)} {selDay.slice(8)}:</p>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:"6px",marginBottom:"10px"}}>
+          {MUSCLE_GROUPS.map(m=>(
+            <button key={m} onClick={()=>toggleM(m)}
+              style={{padding:"8px",background:selMuscles.includes(m)?MUSCLE_COLORS[m]+"44":"#1a0a0a",border:`1px solid ${selMuscles.includes(m)?MUSCLE_COLORS[m]:BORDER}`,borderRadius:"6px",color:selMuscles.includes(m)?MUSCLE_COLORS[m]:"#888",cursor:"pointer",fontSize:"12px",fontWeight:"700"}}>
+              {m}
+            </button>
+          ))}
+        </div>
+        <button onClick={saveDay} disabled={!selMuscles.length}
+          style={{width:"100%",padding:"10px",background:RED,border:"none",borderRadius:"6px",color:"#fff",fontWeight:"700",cursor:"pointer",fontSize:"13px",letterSpacing:"1px"}}>
+          💾 Guardar sesión
+        </button>
+      </div>
+
+      {/* All-time session log */}
+      {allTimeSessions.length>0&&(
+        <div style={S.card}>
+          <div style={S.cardHead}><span style={S.cardTitle}>📚 Registro completo de entrenamientos</span><span style={S.badge}>{allTimeSessions.length}</span></div>
+          <div style={{maxHeight:"220px",overflowY:"auto",display:"flex",flexDirection:"column",gap:"5px"}}>
+            {allTimeSessions.slice().reverse().map((s,i)=>(
+              <div key={i} style={{display:"flex",justifyContent:"space-between",alignItems:"center",background:"#0d0d0d",borderRadius:"5px",padding:"7px 10px",border:`1px solid ${BORDER}`,flexWrap:"wrap",gap:"5px"}}>
+                <span style={{color:"#666",fontSize:"11px"}}>{s.date}</span>
+                <div style={{display:"flex",gap:"4px",flexWrap:"wrap"}}>
+                  {(s.muscles||[]).map(m=>(
+                    <span key={m} style={{background:MUSCLE_COLORS[m]+"33",color:MUSCLE_COLORS[m],border:`1px solid ${MUSCLE_COLORS[m]}55`,borderRadius:"3px",padding:"1px 5px",fontSize:"10px",fontWeight:"700"}}>{m}</span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── LECTURA ──────────────────────────────────────────────────────
+async function askAI(messages,bookTitle,lastComment){
+  const res=await fetch("https://api.anthropic.com/v1/messages",{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+      model:"claude-sonnet-4-20250514",max_tokens:1000,
+      system:`Eres un asistente de lectura para el libro "${bookTitle}". El usuario ha llegado hasta: "${lastComment||'inicio'}". NO hagas spoilers. Responde en español, conciso.`,
+      messages:messages.map(m=>({role:m.role,content:m.content}))
+    })
+  });
+  const data=await res.json();
+  return data.content?.[0]?.text||"Error de conexión.";
+}
+
+function LecturaTab({books,setBooks,user,isGuest}){
+  const [activeBook,setActiveBook]=useState(null);
+  const [chatInput,setChatInput]=useState("");
+  const [aiLoading,setAiLoading]=useState(false);
+  const [newComment,setNewComment]=useState("");
+  const [newTitle,setNewTitle]=useState("");
+  const [communityReading,setCommunityReading]=useState([]);
+  const chatEndRef=useRef(null);
+
+  useEffect(()=>{chatEndRef.current?.scrollIntoView({behavior:"smooth"});});
+  useEffect(()=>{setCommunityReading(sharedLoad("communityReading")||[]);},[]);
+
+  const setCurrentBook=title=>{
+    setBooks({...books,currentBook:title});
+    if(!isGuest){
+      const all=sharedLoad("communityReading")||[];
+      const filtered=all.filter(r=>r.userId!==user.id);
+      if(title)filtered.push({userId:user.id,userName:user.name,book:title,ts:Date.now()});
+      sharedSave("communityReading",filtered);setCommunityReading(filtered);
+    }
+  };
+
+  const addBook=()=>{
+    if(!newTitle.trim()||(books.reading||[]).length>=10)return;
+    setBooks({...books,reading:[...(books.reading||[]),{id:Date.now(),title:newTitle,comments:[],chatHistory:[],finished:false}]});
+    setNewTitle("");
+  };
+
+  const markFinished=id=>{
+    const book=(books.reading||[]).find(b=>b.id===id);
+    if(!book)return;
+    setBooks({...books,reading:(books.reading||[]).filter(b=>b.id!==id),finished:[...(books.finished||[]),{...book,finished:true}]});
+  };
+
+  const updateBook=(id,updates)=>{
+    setBooks(prev=>({...prev,reading:(prev.reading||[]).map(b=>b.id===id?{...b,...updates}:b)}));
+    if(activeBook?.id===id)setActiveBook(p=>({...p,...updates}));
+  };
+
+  const sendChat=async()=>{
+    if(!chatInput.trim()||!activeBook||aiLoading)return;
+    const userMsg={role:"user",content:chatInput};
+    const lastComment=activeBook.comments?.[activeBook.comments.length-1]||"";
+    const hist=[...(activeBook.chatHistory||[]),userMsg];
+    updateBook(activeBook.id,{chatHistory:hist});
+    setChatInput("");setAiLoading(true);
+    try{
+      const reply=await askAI(hist,activeBook.title,lastComment);
+      updateBook(activeBook.id,{chatHistory:[...hist,{role:"assistant",content:reply}]});
+    }catch{updateBook(activeBook.id,{chatHistory:[...hist,{role:"assistant",content:"Error al conectar."}]});}
+    setAiLoading(false);
+  };
+
+  const addComment=id=>{
+    if(!newComment.trim())return;
+    const book=(books.reading||[]).find(b=>b.id===id);
+    updateBook(id,{comments:[...(book.comments||[]),newComment]});
+    setNewComment("");
+  };
+
+  if(activeBook)return(
+    <div style={S.col}>
+      <button onClick={()=>setActiveBook(null)} style={{background:"none",border:`1px solid ${BORDER}`,borderRadius:"6px",color:"#888",padding:"8px 14px",cursor:"pointer",fontSize:"13px",alignSelf:"flex-start"}}>← Volver</button>
+      <h2 style={{color:"#fff",fontWeight:"900",fontSize:"18px"}}>{activeBook.title}</h2>
+      <div style={S.card}>
+        <div style={S.cardHead}><span style={S.cardTitle}>📝 Notas de capítulos</span></div>
+        {(activeBook.comments||[]).map((c,i)=>(
+          <div key={i} style={{display:"flex",gap:"10px",marginBottom:"8px",background:"#1a0a0a",borderRadius:"6px",padding:"8px 10px"}}>
+            <span style={{color:RED,fontWeight:"700",fontSize:"11px",flexShrink:0}}>Cap. {i+1}</span>
+            <span style={{color:"#ccc",fontSize:"13px"}}>{c}</span>
+          </div>
+        ))}
+        <div style={{display:"flex",gap:"8px",marginTop:"12px"}}>
+          <input placeholder="Nota del capítulo leído..." value={newComment} onChange={e=>setNewComment(e.target.value)} onKeyDown={e=>e.key==="Enter"&&addComment(activeBook.id)} style={{...S.input,flex:1}}/>
+          <button onClick={()=>addComment(activeBook.id)} style={S.addBtn}>+</button>
+        </div>
+      </div>
+      <div style={S.card}>
+        <div style={S.cardHead}>
+          <span style={S.cardTitle}>🤖 IA — Sin spoilers</span>
+          <span style={{background:"#003322",color:"#00ff88",border:"1px solid #00ff8844",borderRadius:"4px",padding:"2px 8px",fontSize:"10px"}}>Solo tu capítulo</span>
+        </div>
+        <div style={{background:"#0d0d0d",borderRadius:"6px",padding:"12px",maxHeight:"250px",overflowY:"auto",marginBottom:"10px",display:"flex",flexDirection:"column",gap:"8px"}}>
+          {!(activeBook.chatHistory||[]).length&&<p style={{color:"#555",fontSize:"13px",textAlign:"center"}}>Pregúntame sobre "{activeBook.title}".</p>}
+          {(activeBook.chatHistory||[]).map((msg,i)=>(
+            <div key={i} style={{padding:"8px 12px",borderRadius:"8px",fontSize:"13px",maxWidth:"85%",lineHeight:"1.5",...(msg.role==="user"?{background:RED+"22",border:`1px solid ${RED}44`,alignSelf:"flex-end",color:"#fff"}:{background:"#1a1a1a",border:"1px solid #333",alignSelf:"flex-start",color:"#ccc"})}}>
+              {msg.content}
+            </div>
+          ))}
+          {aiLoading&&<div style={{background:"#1a1a1a",border:"1px solid #333",alignSelf:"flex-start",color:"#ccc",padding:"8px 12px",borderRadius:"8px"}}>●●●</div>}
+          <div ref={chatEndRef}/>
+        </div>
+        <div style={{display:"flex",gap:"8px"}}>
+          <input placeholder="Pregunta sobre el libro..." value={chatInput} onChange={e=>setChatInput(e.target.value)} onKeyDown={e=>e.key==="Enter"&&sendChat()} style={{...S.input,flex:1}} disabled={aiLoading}/>
+          <button onClick={sendChat} style={S.addBtn} disabled={aiLoading}>➤</button>
+        </div>
+      </div>
+    </div>
+  );
+
+  return(
+    <div style={S.col}>
+      {/* Community reading */}
+      {communityReading.filter(r=>r.userId!==user.id).length>0&&(
+        <div style={{...S.card,border:"1px solid #1a1a3a"}}>
+          <div style={S.cardHead}><span style={S.cardTitle}>👥 Últimas lecturas del grupo</span></div>
+          {communityReading.filter(r=>r.userId!==user.id).map((r,i)=>(
+            <div key={i} style={{display:"flex",justifyContent:"space-between",alignItems:"center",background:"#0d0d1a",borderRadius:"6px",padding:"8px 12px",border:"1px solid #1a1a2a",marginBottom:"6px"}}>
+              <span style={{color:"#aaa",fontSize:"12px"}}>👤 {r.userName}</span>
+              <span style={{color:"#8888ff",fontSize:"12px",fontWeight:"700"}}>📖 "{r.book}"</span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* My current book */}
+      <div style={S.card}>
+        <div style={S.cardHead}><span style={S.cardTitle}>📖 Mi lectura actual</span></div>
+        <input placeholder="¿Qué estás leyendo ahora?" value={books.currentBook||""} onChange={e=>setCurrentBook(e.target.value)} style={{...S.input,width:"100%",marginBottom:"8px"}}/>
+        {books.currentBook&&(
+          <div style={{background:"#1a0a0a",borderRadius:"6px",padding:"10px 14px",border:`1px solid ${RED}44`}}>
+            <span style={{color:"#fff",fontSize:"13px"}}>📚 Actualmente: <strong style={{color:RED2}}>{books.currentBook}</strong></span>
+          </div>
+        )}
+      </div>
+
+      {/* Reading list */}
+      <div style={S.card}>
+        <div style={S.cardHead}>
+          <span style={S.cardTitle}>📋 Mis lecturas</span>
+          <span style={S.badge}>{(books.reading||[]).length}/10</span>
+        </div>
+        {(books.reading||[]).length===0&&<p style={S.empty}>Añade libros a tu lista.</p>}
+        {(books.reading||[]).map((book,idx)=>(
+          <div key={book.id} style={{background:"#1a0a0a",borderRadius:"8px",padding:"11px",marginBottom:"9px",border:`1px solid ${BORDER}`}}>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:"8px",marginBottom:"7px"}}>
+              <div>
+                <span style={{color:RED,fontWeight:"900",fontSize:"12px"}}>#{idx+1} </span>
+                <span style={{color:"#fff",fontWeight:"700",fontSize:"14px"}}>{book.title}</span>
+              </div>
+              <div style={{display:"flex",gap:"5px",flexShrink:0}}>
+                {book.title&&<button onClick={()=>setActiveBook(book)} style={{background:RED+"22",border:`1px solid ${RED}`,borderRadius:"4px",color:RED,padding:"4px 7px",cursor:"pointer",fontSize:"11px",fontWeight:"700"}}>💬</button>}
+                <button onClick={()=>markFinished(book.id)} style={{background:"#003322",border:"1px solid #00ff6644",borderRadius:"4px",color:"#00ff66",padding:"4px 7px",cursor:"pointer",fontSize:"11px",fontWeight:"700"}}>✓</button>
+                <button onClick={()=>setBooks({...books,reading:(books.reading||[]).filter(b=>b.id!==book.id)})} style={S.xBtn}>✕</button>
+              </div>
+            </div>
+            <span style={{color:"#555",fontSize:"11px"}}>{book.comments?.length||0} notas</span>
+          </div>
+        ))}
+        {(books.reading||[]).length<10&&(
+          <div style={{display:"flex",gap:"8px",marginTop:"8px"}}>
+            <input placeholder="Añadir libro..." value={newTitle} onChange={e=>setNewTitle(e.target.value)} onKeyDown={e=>e.key==="Enter"&&addBook()} style={{...S.input,flex:1}}/>
+            <button onClick={addBook} style={S.addBtn}>+</button>
+          </div>
+        )}
+      </div>
+
+      {(books.finished||[]).length>0&&(
+        <div style={S.card}>
+          <div style={S.cardHead}><span style={S.cardTitle}>✅ Libros terminados</span><span style={S.badge}>{(books.finished||[]).length}</span></div>
+          {(books.finished||[]).map((book,i)=>(
+            <div key={i} style={{background:"#0a1a0a",borderRadius:"6px",padding:"9px 12px",marginBottom:"7px",border:"1px solid #004422"}}>
+              <span style={{color:"#00ff66",fontSize:"13px"}}>✓ {book.title}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── UTILS ────────────────────────────────────────────────────────
+function getWeekDays(){
+  const today=new Date(),day=today.getDay();
+  const monday=new Date(today);monday.setDate(today.getDate()-(day===0?6:day-1));
+  return Array.from({length:7},(_,i)=>{const d=new Date(monday);d.setDate(monday.getDate()+i);return d.toISOString().split("T")[0];});
+}
+function getDayName(s){return["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"][new Date(s+"T12:00:00").getDay()];}
+
+const S={
+  col:{display:"flex",flexDirection:"column",gap:"14px"},
+  col2:{display:"flex",flexDirection:"column"},
+  row:{display:"flex",gap:"8px",alignItems:"center"},
+  row2:{display:"flex",justifyContent:"space-between",alignItems:"center",gap:"8px"},
+  card:{background:CARD,border:`1px solid ${BORDER}`,borderRadius:"8px",padding:"14px"},
+  cardHead:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"12px"},
+  cardTitle:{fontWeight:"700",color:"#fff",fontSize:"13px",letterSpacing:"0.5px"},
+  badge:{background:RED+"33",color:RED,border:`1px solid ${RED}`,borderRadius:"4px",padding:"2px 7px",fontSize:"10px",fontWeight:"700"},
+  subBtn:{flex:1,padding:"10px",background:"#1a0000",border:`1px solid ${BORDER}`,borderRadius:"6px",color:"#888",cursor:"pointer",fontSize:"13px",fontWeight:"700",fontFamily:"'Courier New',monospace"},
+  subBtnOn:{background:RED+"22",borderColor:RED,color:"#fff"},
+  empty:{color:"#555",fontSize:"13px",textAlign:"center",margin:"14px 0"},
+  bold:{fontWeight:"700",color:"#fff",fontSize:"13px"},
+  sub:{color:"#666",fontSize:"11px",marginTop:"1px"},
+  input:{background:"#1a0a0a",border:`1px solid ${BORDER}`,borderRadius:"6px",padding:"8px 10px",color:"#fff",fontSize:"13px",fontFamily:"'Courier New',monospace",outline:"none",flex:1,minWidth:"60px"},
+  addBtn:{background:RED,border:"none",borderRadius:"6px",color:"#fff",padding:"8px 13px",cursor:"pointer",fontWeight:"700",fontSize:"16px"},
+  xBtn:{background:"none",border:"none",color:"#555",cursor:"pointer",fontSize:"13px",padding:"2px 5px"},
+};
+
+const root=ReactDOM.createRoot(document.getElementById("root"));
+root.render(<App/>);
+</script>
+</body>
+</html>
